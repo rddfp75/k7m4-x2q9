@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prototipo revisión de salas</title>
+<title>Horarios</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Horarios">
+<meta name="theme-color" content="#e63946">
 <style>
 :root{--ink:#1f1f1e;--mut:#6b6b68;--line:#e2e2de;--bg:#f1f0ec;--card:#fff;--blue-bg:#e3eefb;--blue-tx:#0c447c;--pro-bg:#ece9fd;--pro-tx:#3c3489;--ok-bg:#e1f3ea;--ok-tx:#0b5a3d;--warn-bg:#fbefd5;--warn-tx:#633806;--bad-bg:#fbe3e1;--bad-tx:#7a1f1a;--tan:#f6e6c8}
 *{box-sizing:border-box}
@@ -593,6 +599,7 @@ function pdfSemana(){
   window.print();
 }
 load();draw();
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
 </script>
 </body>
 </html>
