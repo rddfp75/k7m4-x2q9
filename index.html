@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo revisión de salas</title>
+<style>
+:root{--ink:#1f1f1e;--mut:#6b6b68;--line:#e2e2de;--bg:#f1f0ec;--card:#fff;--blue-bg:#e3eefb;--blue-tx:#0c447c;--pro-bg:#ece9fd;--pro-tx:#3c3489;--ok-bg:#e1f3ea;--ok-tx:#0b5a3d;--warn-bg:#fbefd5;--warn-tx:#633806;--bad-bg:#fbe3e1;--bad-tx:#7a1f1a;--tan:#f6e6c8}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:12px;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;max-width:480px}
+.ap{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line);margin:0 0 14px}
+.hd{background:var(--ink);color:#fff;padding:14px 16px}
+.hd p{margin:0}.hd .a{font-size:18px;font-weight:600}.hd .b{font-size:12px;opacity:.75;margin-top:2px}
+.bd{padding:14px 16px}
+.lb{font-size:12px;color:var(--mut);margin:0 0 6px}
+.chips{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.chips button{flex:1;min-width:54px;padding:10px 8px;border-radius:8px;border:0;background:var(--bg);font:inherit;font-size:14px;color:var(--ink)}
+.chips button.on{background:var(--ink);color:#fff;font-weight:600}
+.chips button.add{flex:none;width:44px;border:1px dashed #b5b5b0;background:#fff}
+button{font:inherit;cursor:pointer}
+.btn{display:block;width:100%;text-align:center;padding:13px;border-radius:10px;border:0;font-size:15px;font-weight:600;margin-top:12px;background:var(--ink);color:#fff}
+.btn2{display:block;width:100%;text-align:center;padding:12px;border-radius:10px;font-size:14px;margin-top:8px;border:1px solid #c9c9c4;background:#fff;color:var(--ink)}
+select,input[type=text],input[type=number],input[type=time]{font:inherit;font-size:15px;padding:7px;border:1px solid #c9c9c4;border-radius:8px;background:#fff;color:var(--ink);min-width:0}
+.sa{padding:10px 0;border-top:1px solid var(--line)}
+.sa .t{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.sa .f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sa .f label{font-size:11px;color:var(--mut);display:block;margin:0 0 2px}
+.sa .nm{flex:1;font-size:15px;font-weight:600;min-width:0}
+.sa input[type=time]{width:100%}
+.cols{display:flex;gap:8px;justify-content:flex-end;font-size:11px;color:var(--mut);margin:0 0 2px}
+.cols span{width:106px}
+.sw{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:11px;background:#c9c9c4;position:relative;flex:none;border:0;margin:0}
+.sw:after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .12s}
+.sw:checked{background:#1d9e75}.sw:checked:after{left:19px}
+details{border:1px solid var(--line);border-radius:10px;padding:0 12px;margin:0 0 12px}
+summary{padding:11px 0;font-size:14px;cursor:pointer}
+.tm{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.tm .nm{flex:1;font-size:14px;font-weight:600}.tm input{width:76px;text-align:right}.tm .u{font-size:13px;color:var(--mut)}
+.note{font-size:12px;color:var(--mut);margin:6px 0}
+.err{background:var(--bad-bg);color:var(--bad-tx);border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0 0}
+.ban{border-radius:10px;padding:10px 12px;font-size:13px;margin:0 0 14px;line-height:1.5}
+.ok{background:var(--ok-bg);color:var(--ok-tx)}.warn{background:var(--warn-bg);color:var(--warn-tx)}.bad{background:var(--bad-bg);color:var(--bad-tx)}
+.rv{margin:0 0 14px}
+.rh{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--blue-bg);color:var(--blue-tx);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.rh .n{font-size:15px;font-weight:600}
+.bar{position:relative;height:34px;border-radius:8px;background:#f4f4f1;overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:10px;white-space:nowrap;overflow:hidden;border-right:1px solid #fff}
+.seg.nr{font-size:9px;line-height:1.1;white-space:normal;text-align:center}
+.s-o{background:var(--blue-bg);color:var(--blue-tx)}.s-d{background:var(--pro-bg);color:var(--pro-tx)}.s-c{background:var(--tan);color:var(--warn-tx)}
+.ax{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:3px}
+table{width:100%;font-size:13px;border-collapse:collapse;margin:0 0 4px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
+th{color:var(--mut);font-size:11px}
+td.r,th.r{text-align:right}
+.sec{font-size:12px;color:var(--mut);margin:14px 0 4px}
+.small{font-size:11px;color:var(--mut)}
+.star{border:0;background:none;font-size:22px;line-height:1;padding:0 2px;color:#b5b5b0;flex:none}.star.on{color:#e0a100}.lock{border:0;background:none;line-height:0;padding:0 2px;flex:none}
+.x{color:#b00;border:0;background:none;padding:0 6px;font-size:18px}
+#pw{display:none}
+.pg{page-break-before:always}
+.rt td input{width:100%;font-size:13px;padding:4px}
+@media print{#pw{display:none}body.pw #pw{display:block}body.pw #res{display:none!important}body.pw td,body.pw th{padding:2px 4px;font-size:11px}body.pw .sec{margin:8px 0 2px}body.pw .rv{margin:0 0 6px}body.pw .bar{height:24px}body.pw .hd{padding:8px 12px}body.pw .bd{padding:8px 12px}body.pw .ban{margin:0 0 8px;padding:6px 10px}body.pw .rt td input{border:0;padding:0}@page{margin:12mm}body{background:#fff;max-width:none;padding:0}.noprint{display:none!important}.ap{border:0}.hd{background:#fff;color:#000;border-bottom:1px solid #000}}
+</style>
+</head>
+<body>
+<div class="noprint"><p class="lb">Vista</p><div class="chips" id="vista"></div><p class="lb">Semana</p><div class="chips" id="sems"></div></div>
+<div class="ap noprint" id="entrada">
+<div class="hd"><p class="a">Revisión de salas</p><p class="b">Prototipo para probar: los datos se guardan solo en este móvil</p></div>
+<div class="bd">
+<p class="lb">Día</p>
+<div class="chips" id="dias"></div>
+<div style="display:flex;gap:8px;margin:-4px 0 14px">
+<select id="ejemplo" style="flex:1"><option value="">Cargar un escenario (1 a 12)…</option>
+<option value="1">Escenario 1 · Matadero normal · Despiece normal · Dacor normal</option><option value="2">Escenario 2 · Matadero normal · Despiece normal · Dacor ampliado</option><option value="3">Escenario 3 · Matadero normal · Despiece ampliado · Dacor normal</option><option value="4">Escenario 4 · Matadero normal · Despiece ampliado · Dacor ampliado</option><option value="5">Escenario 5 · Matadero +30 min · Despiece normal · Dacor normal</option><option value="6">Escenario 6 · Matadero +30 min · Despiece normal · Dacor ampliado</option><option value="7">Escenario 7 · Matadero +30 min · Despiece ampliado · Dacor normal</option><option value="8">Escenario 8 · Matadero +30 min · Despiece ampliado · Dacor ampliado</option><option value="9">Escenario 9 · Matadero +1 h · Despiece normal · Dacor normal</option><option value="10">Escenario 10 · Matadero +1 h · Despiece normal · Dacor ampliado</option><option value="11">Escenario 11 · Matadero +1 h · Despiece ampliado · Dacor normal</option><option value="12">Escenario 12 · Matadero +1 h · Despiece ampliado · Dacor ampliado</option></select>
+<button class="btn2" style="margin:0;width:auto;padding:7px 12px" id="copiar">Igual que el día anterior</button></div>
+<p class="lb">Equipo de hoy</p>
+<div class="chips" id="equipo"></div>
+<div id="addp" style="display:none;margin:-6px 0 14px"><div style="display:flex;gap:8px"><input type="text" id="pn" placeholder="Nombre" style="flex:1"><button class="btn2" style="margin:0;width:auto" id="pok">Añadir</button></div></div>
+<p class="note">★ = sala prioritaria: se recorta la mitad que las demás y recibe primero el tiempo que sobra. Candado cerrado = no se toca el tiempo de esa sala: nunca se recorta.</p>
+<div id="salas"></div>
+<details style="margin-top:12px"><summary>Tiempos de revisión</summary><div id="tiempos"></div>
+<button class="btn2" id="reset" style="margin:8px 0 12px">Volver a los predeterminados</button></details>
+<details><summary>+ Añadir sala</summary><div style="display:flex;gap:8px;padding-bottom:12px"><input type="text" id="sn" placeholder="Nombre de la sala" style="flex:1"><input type="number" id="sm" placeholder="min" value="15" min="5" step="5" style="width:70px"><button class="btn2" style="margin:0;width:auto" id="sok">Añadir</button></div></details>
+<div id="msg"></div>
+<button class="btn" id="calc">Calcular</button>
+</div></div>
+<div class="ap noprint" id="registro" style="display:none"></div>
+<div id="res"></div>
+<div id="pw"></div>
+<script>
+// Motor de cálculo. Todo en tramos de 5 minutos.
+var SLOT = 5;
+function toSlot(min){ return Math.round(min/SLOT); }
+
+// cfg: {tasks:[{name,dur,rel,dl}] (minutos), desp:{name,dur,rel,dl}|null, people:[{name,resp}], budget, maxSol}
+function solveOnce(cfg){
+  var n = cfg.people.length;
+  var tasks = cfg.tasks.map(function(t){ return {name:t.name, dur:toSlot(t.dur), rel:Math.ceil(t.rel/SLOT), dl:Math.floor(t.dl/SLOT)}; });
+  var desp = cfg.desp ? {name:cfg.desp.name, dur:toSlot(cfg.desp.dur), rel:Math.ceil(cfg.desp.rel/SLOT), dl:Math.floor(cfg.desp.dl/SLOT)} : null;
+  var info = {reason:null, nodes:0, aborted:false};
+  for (var i=0;i<tasks.length;i++){
+    var t = tasks[i];
+    if (t.dl - t.rel < t.dur){ info.reason = {sala:t.name, ventana:(t.dl-t.rel)*SLOT, necesita:t.dur*SLOT}; return {ok:false, info:info}; }
+  }
+  if (desp && desp.dl - desp.rel < 1){ info.reason = {sala:desp.name, ventana:0, necesita:desp.dur*SLOT}; return {ok:false, info:info}; }
+  tasks.sort(function(a,b){ return ((a.dl-a.rel-a.dur)-(b.dl-b.rel-b.dur)) || (a.dl-b.dl); });
+  var respIdx = -1;
+  for (var k=0;k<n;k++) if (cfg.people[k].resp){ respIdx = k; break; }
+  var placed = []; for (k=0;k<n;k++) placed.push([]);
+  var best = null, bestScore = null, found = 0, budget = cfg.budget || 200000, maxSol = cfg.maxSol || 40;
+
+  function overlaps(p, s, e){
+    var L = placed[p];
+    for (var j=0;j<L.length;j++){ if (s < L[j][1] && L[j][0] < e) return true; }
+    return false;
+  }
+  function candidates(p, t){
+    var lo = t.rel, hi = t.dl - t.dur, set = {}, out = [];
+    set[lo] = 1; set[hi] = 1;
+    var L = placed[p];
+    for (var j=0;j<L.length;j++){ set[L[j][1]] = 1; set[L[j][0]-t.dur] = 1; }
+    for (var key in set){ var s = +key; if (s>=lo && s<=hi && !overlaps(p, s, s+t.dur)) out.push(s); }
+    out.sort(function(a,b){return a-b;});
+    return out;
+  }
+  function fillDesp(){
+    if (!desp) return {blocks:[]};
+    var rD = desp.rel, eD = desp.dl, N = desp.dur;
+    var W = eD - rD;
+    var free = [];
+    for (var p=0;p<n;p++){
+      var f = []; for (var t=0;t<W;t++) f.push(true);
+      var L = placed[p];
+      for (var j=0;j<L.length;j++){
+        for (var x=Math.max(L[j][0],rD); x<Math.min(L[j][1],eD); x++) f[x-rD] = false;
+      }
+      free.push(f);
+    }
+    var cnt = []; // personas libres por tramo
+    for (t=0;t<W;t++){ var c=0; for (p=0;p<n;p++) if (free[p][t]) c++; cnt.push(c); }
+    var tot = []; var acc = 0; for (t=W-1;t>=0;t--){ acc += cnt[t]; tot[t] = acc; }
+    var kLast = Math.min(3, N, W);
+    var T0 = -1;
+    for (var cand=Math.max(0, W-N); cand<=W-1; cand++){
+      if (tot[cand] < N) continue;
+      var ok = true;
+      for (t=cand;t<W;t++){ if (cnt[t] < 1){ ok=false; break; } }
+      if (!ok) continue;
+      if (respIdx >= 0){
+        for (t=Math.max(cand,W-kLast);t<W;t++){ if (!free[respIdx][t]){ ok=false; break; } }
+        if (!ok) continue;
+      }
+      T0 = cand; break;
+    }
+    if (T0 < 0) return null;
+    var L2 = W - T0, assign = []; for (p=0;p<n;p++){ assign.push([]); for (t=0;t<W;t++) assign[p].push(false); }
+    var prev = -1;
+    for (t=T0;t<W;t++){
+      var pick = -1;
+      if (respIdx >= 0 && t >= W-kLast) pick = respIdx;
+      else if (prev >= 0 && free[prev][t]) pick = prev;
+      else {
+        var bestLen = -1;
+        for (p=0;p<n;p++){ if (!free[p][t]) continue; var len=0; while (t+len<W && free[p][t+len]) len++; if (len > bestLen || (len===bestLen && p===respIdx)){ bestLen = len; pick = p; } }
+      }
+      assign[pick][t] = true; prev = pick;
+    }
+    var extra = N - L2;
+    if (extra > 0){
+      var stretches = [];
+      for (p=0;p<n;p++){
+        var t2 = T0;
+        while (t2 < W){
+          if (free[p][t2] && !assign[p][t2]){ var s0 = t2; while (t2<W && free[p][t2] && !assign[p][t2]) t2++; stretches.push({p:p, s:s0, e:t2}); }
+          else t2++;
+        }
+      }
+      stretches.sort(function(a,b){ return (b.e-b.s)-(a.e-a.s) || a.s-b.s; });
+      for (var q=0;q<stretches.length && extra>0;q++){
+        var st = stretches[q], len = st.e-st.s, take = Math.min(len, extra);
+        if (take < 3) continue;
+        var rem = extra - take;
+        if (rem > 0 && rem < 3){ if (take-(3-rem) >= 3) take -= (3-rem); else continue; }
+        for (x=st.s; x<st.s+take; x++) assign[st.p][x] = true;
+        extra -= take;
+      }
+      if (extra > 0) return null;
+    }
+    var blocks = [];
+    for (p=0;p<n;p++){
+      t = 0;
+      while (t < W){
+        if (assign[p][t]){ var a = t; while (t<W && assign[p][t]) t++; blocks.push([p, rD+a, rD+t]); }
+        else t++;
+      }
+    }
+    for (var bi=0;bi<blocks.length;bi++){ if (blocks[bi][2]-blocks[bi][1] < Math.min(3,N)) return null; }
+    return {blocks:blocks};
+  }
+  function leaf(){
+    var d = fillDesp();
+    if (!d) return;
+    var load = []; for (var p=0;p<n;p++) load.push(0);
+    var lines = 0;
+    for (p=0;p<n;p++){ for (var j=0;j<placed[p].length;j++){ load[p] += placed[p][j][1]-placed[p][j][0]; lines++; } }
+    for (j=0;j<d.blocks.length;j++){ load[d.blocks[j][0]] += d.blocks[j][2]-d.blocks[j][1]; lines++; }
+    var mx = 0; for (p=0;p<n;p++) if (load[p] > mx) mx = load[p];
+    var score = mx*100 + lines;
+    found++;
+    if (bestScore === null || score < bestScore){
+      bestScore = score;
+      best = { atomic: placed.map(function(L){ return L.map(function(x){ return {name:tasks[x[2]].name, s:x[0], e:x[1]}; }); }),
+               desp: d.blocks.map(function(b){ return {p:b[0], s:b[1], e:b[2]}; }) };
+    }
+  }
+  function rec(i, usedNon){
+    if (info.aborted || found >= maxSol) return;
+    if (i === tasks.length){ leaf(); return; }
+    var t = tasks[i];
+    for (var p=0;p<n;p++){
+      var isNon = (p !== respIdx);
+      var nonOrd = -1;
+      if (isNon){
+        // personas no responsables son intercambiables: usar solo una nueva a la vez
+        var idx = 0; for (var q=0;q<p;q++) if (q !== respIdx) idx++;
+        nonOrd = idx;
+        if (nonOrd > usedNon) continue;
+      }
+      var cs = candidates(p, t);
+      for (var c=0;c<cs.length;c++){
+        info.nodes++;
+        if (info.nodes > budget){ info.aborted = true; return; }
+        var s = cs[c];
+        placed[p].push([s, s+t.dur, i]);
+        rec(i+1, isNon && nonOrd === usedNon ? usedNon+1 : usedNon);
+        placed[p].pop();
+        if (info.aborted || found >= maxSol) return;
+      }
+    }
+  }
+  rec(0, 0);
+  if (!best) return {ok:false, info:info};
+  return {ok:true, info:info, people:cfg.people, plan:{
+    atomic: best.atomic.map(function(L){ return L.map(function(x){ return {name:x.name, s:x.s*SLOT, e:x.e*SLOT}; }); }),
+    desp: best.desp.map(function(b){ return {p:b.p, s:b.s*SLOT, e:b.e*SLOT}; }),
+    despName: desp ? desp.name : null }};
+}
+
+// salas: [{name,enabled,dur,rel,dl,desp}] ; people:[{name,resp}]
+function buildCfg(salas, people, durs, budget, maxSol, splits){
+  var tasks = [], desp = null;
+  salas.forEach(function(s,i){
+    if (!s.enabled) return;
+    var d = durs[i];
+    if (s.desp) desp = {name:s.name, dur:d, rel:s.rel, dl:s.dl};
+    else if (splits && splits[i] > 1 && d >= 10){
+      var a = Math.ceil(d/2/5)*5, b = d - a;
+      tasks.push({name:s.name, dur:a, rel:s.rel, dl:s.dl});
+      tasks.push({name:s.name, dur:b, rel:s.rel, dl:s.dl});
+    }
+    else tasks.push({name:s.name, dur:d, rel:s.rel, dl:s.dl});
+  });
+  return {tasks:tasks, desp:desp, people:people, budget:budget, maxSol:maxSol};
+}
+
+// Recorte proporcional: el mismo porcentaje de bajada en cada sala sin estrella
+// y la mitad en las salas con estrella. Ninguna sala baja de 10 min (Cuadras, de 5; despiece, de 15).
+var CUT_LEVELS = [];
+for (var pc=0; pc<=90; pc+=5) CUT_LEVELS.push({n:pc, p:pc/2});
+var MAX_NORMAL = 60;
+
+function cutDur(s, lv, relaxed){
+  if (s.lock) return s.dur;
+  var pc = s.prio ? lv.p : lv.n;
+  var d = Math.round(s.dur * (1 - pc/100) / 5) * 5;
+  var floor = s.desp ? 15 : ((s.name === 'Cuadras' || relaxed) ? 5 : 10);
+  return Math.max(Math.min(s.dur, floor), Math.min(s.dur, d));
+}
+
+// mode 0: ninguna sala repartida; 1: solo las que no caben en su margen; 2: todas las de 20 min o más
+function splitsFor(mode, salas, durs){
+  return salas.map(function(s,i){
+    if (!s.enabled || s.desp || mode === 0) return 1;
+    if (mode === 1) return durs[i] > (s.dl - s.rel) ? 2 : 1;
+    return durs[i] >= 20 ? 2 : 1;
+  });
+}
+
+function planDay(salas, people, relaxed){
+  var base = salas.map(function(s){ return s.dur; });
+  var lastInfo = null;
+  for (var li=0; li<CUT_LEVELS.length; li++){
+    var lv = CUT_LEVELS[li];
+    if (!relaxed && lv.n > MAX_NORMAL) break;
+    var durs = salas.map(function(s){ return cutDur(s, lv, relaxed); });
+    for (var mode=0; mode<3; mode++){
+      var splits = splitsFor(mode, salas, durs);
+      if (mode > 0 && !splits.some(function(x){return x>1;})) continue;
+      var r = solveOnce(buildCfg(salas, people, durs, 250000, 40, splits));
+      if (r.ok){
+        var res = {ok:true, level:lv, durs:durs, base:base, result:r, spare:0, splits:splits, relaxed:!!relaxed && lv.n > MAX_NORMAL ? true : (!!relaxed && durs.some(function(d,i){return !salas[i].lock && !salas[i].desp && salas[i].name!=='Cuadras' && d<10;}))};
+        grow(salas, people, res, li > 0);
+        return res;
+      }
+      lastInfo = r.info;
+    }
+  }
+  return {ok:false, info:lastInfo, base:base};
+}
+
+// El tiempo que sobra va primero a las salas con estrella y después a las demás.
+function grow(salas, people, res, restore){
+  res.durs0 = res.durs.slice();
+  var durs = res.durs.slice(), cur = res.result;
+  var added = salas.map(function(){return 0;});
+  // Se devuelve tiempo primero a las salas con estrella y luego a las demás;
+  // dentro de cada grupo, siempre a la que mas proporcion de su tiempo base ha perdido.
+  [true, false].forEach(function(prioPhase){
+    var blocked = salas.map(function(){return false;}), go = true, guard = 0;
+    while (go && guard++ < 200){
+      go = false;
+      var order = [];
+      for (var i=0;i<salas.length;i++){
+        var s = salas[i]; if (!s.enabled || s.lock || !!s.prio !== prioPhase || blocked[i]) continue;
+        if (!restore && (s.name === 'Cuadras' || s.name === 'Zona sucia')) continue;
+        var step = (s.desp && restore) ? 15 : 5, cap = prioPhase ? 35 : (s.desp ? 15 : 10);
+        if (restore) cap = Math.max(0, res.base[i] - res.durs0[i]);
+        if (added[i] + step > cap){ blocked[i] = true; continue; }
+        order.push({i:i, ratio:durs[i]/res.base[i]});
+      }
+      order.sort(function(a,b){ return a.ratio - b.ratio || a.i - b.i; });
+      for (var k=0;k<order.length;k++){
+        var n = order[k].i, st = (salas[n].desp && restore) ? 15 : 5;
+        durs[n] += st;
+        var r = solveOnce(buildCfg(salas, people, durs, 60000, 8, res.splits));
+        if (r.ok){ added[n] += st; cur = r; go = true; break; }
+        durs[n] -= st; blocked[n] = true;
+      }
+    }
+  });
+  var extra = 0; for (var j2=0;j2<added.length;j2++) extra += added[j2];
+  res.durs = durs; res.result = cur; res.spare = extra; res.added = added;
+}
+
+// Revisores necesarios para revisar todas las salas con sus tiempos base, sin recortar.
+function needAtBase(salas, people, maxN){
+  var durs = salas.map(function(s){ return s.dur; });
+  for (var k=people.length; k<=maxN; k++){
+    var pp = people.slice();
+    for (var j=people.length+1; j<=k; j++) pp.push({name:'Persona '+j, resp:false});
+    for (var mode=0; mode<3; mode++){
+      var splits = splitsFor(mode, salas, durs);
+      if (mode > 0 && !splits.some(function(x){return x>1;})) continue;
+      if (solveOnce(buildCfg(salas, pp, durs, 250000, 1, splits)).ok) return k;
+    }
+  }
+  return 0;
+}
+
+if (typeof module !== 'undefined') module.exports = {solveOnce:solveOnce, planDay:planDay, buildCfg:buildCfg, needAtBase:needAtBase};
+
+</script>
+<script>
+var DIAS=['L','M','X','J','V'], DIAN={L:'Lunes',M:'Martes',X:'Miércoles',J:'Jueves',V:'Viernes'};
+var DEFAULTS=[{name:'Cuadras',dur:10},{name:'Zona sucia',dur:15},{name:'Zona limpia',dur:45},{name:'Vísceras rojas',dur:15},{name:'Vísceras blancas',dur:25},{name:'Despiece',dur:120,desp:true,prio:true},{name:'Dacor',dur:30}];
+var AB={'Cuadras':'CUADRAS','Zona sucia':'Z.SUCIA','Zona limpia':'Z.LIMPIA','Vísceras rojas':'V.ROJAS','Vísceras blancas':'V.BLANCAS','Despiece':'DESPIECE','Dacor':'DACOR'};
+function ab(n){return AB[n]||n;}
+function two(n){var a=ab(n);if(a.indexOf('.')>=0)return esc(a).replace('.','.<br>');return a.length>5?esc(a.slice(0,3))+'<br>'+esc(a.slice(3)):esc(a);}
+var KEY='revisionSalasPrototipo5',KEY4='revisionSalasPrototipo4';
+var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var S=null;
+function fresh(){
+  var s={dia:'L',sem:'cur',vista:'h',wk0:thisMonday(),salas:DEFAULTS.map(function(x){return {name:x.name,dur:x.dur,desp:!!x.desp,prio:!!x.prio};}),people:[{name:'Igor'},{name:'Sergio'},{name:'Rubén'}]};
+  s.weeks={cur:newWeek(s),next:newWeek(s)};
+  return s;
+}
+function newWeek(s){var w={days:{},reg:{}};DIAS.forEach(function(d){w.days[d]=newDay(s);});return w;}
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function parseIso(t){var p=t.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function thisMonday(){var d=new Date(),g=d.getDay();if(g===6)d.setDate(d.getDate()+2);else if(g===0)d.setDate(d.getDate()+1);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d);}
+function dateOf(sem,dk){var m=parseIso(S.wk0);m.setDate(m.getDate()+(sem==='next'?7:0)+DIAS.indexOf(dk));return m;}
+function dtxt(sem,dk){var d=dateOf(sem,dk);return d.getDate()+' '+MES[d.getMonth()];}
+function weekTxt(sem){var a=dateOf(sem,'L'),b=dateOf(sem,'V');return a.getDate()+(a.getMonth()!==b.getMonth()?' '+MES[a.getMonth()]:'')+'–'+b.getDate()+' '+MES[b.getMonth()];}
+function ensureWeeks(){var m=thisMonday();if(!S.wk0){S.wk0=m;return;}
+  var diff=Math.round((parseIso(m)-parseIso(S.wk0))/6048e5);
+  if(diff===1){S.weeks.cur=S.weeks.next;S.weeks.next=newWeek(S);S.wk0=m;}
+  else if(diff>=2){S.weeks.cur=newWeek(S);S.weeks.next=newWeek(S);S.wk0=m;}}
+function newDay(s){var o={off:{},salas:{}};s.salas.forEach(function(x){o.salas[x.name]={on:true,rel:'',dl:''};});return o;}
+function load(){try{var t=localStorage.getItem(KEY);if(t){S=JSON.parse(t);}
+  else{var o=localStorage.getItem(KEY4);if(o){var q=JSON.parse(o);S={dia:q.dia||'L',sem:'cur',vista:'h',wk0:thisMonday(),salas:q.salas,people:q.people};S.weeks={cur:{days:q.days,reg:{}},next:newWeek(S)};}}}catch(e){}
+  if(!S)S=fresh();
+  if(S.durV!==4){var nd={'Cuadras':10,'Zona sucia':15,'Zona limpia':45,'Vísceras rojas':15,'Despiece':120};S.salas.forEach(function(x){if(nd[x.name]!==undefined)x.dur=nd[x.name];});S.durV=4;save();}
+  ensureWeeks();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function tmin(s){if(!s)return null;var p=s.split(':');return (+p[0])*60+(+p[1]);}
+function fmt(x){return Math.floor(x/60)+':'+('0'+(x%60)).slice(-2);}
+function hhmm(x){return ('0'+Math.floor(x/60)).slice(-2)+':'+('0'+(x%60)).slice(-2);}
+function wk(){return S.weeks[S.sem];}
+function day(){return wk().days[S.dia];}
+function dayEnsure(){var d=day();S.salas.forEach(function(x){if(!d.salas[x.name])d.salas[x.name]={on:true,rel:'',dl:''};});}
+function isResp(p){return p.name.trim().toLowerCase()==='rubén'||p.name.trim().toLowerCase()==='ruben';}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function draw(){
+  dayEnsure();
+  var h='';[['h','Horarios'],['r','Registro']].forEach(function(v){h+='<button class="'+(v[0]===S.vista?'on':'')+'" data-v="'+v[0]+'">'+v[1]+'</button>';});
+  document.getElementById('vista').innerHTML=h;
+  h='';[['cur','Esta semana'],['next','Próxima semana']].forEach(function(v){h+='<button class="'+(v[0]===S.sem?'on':'')+'" data-w="'+v[0]+'">'+v[1]+'<br><span style="font-size:11px;font-weight:400">'+weekTxt(v[0])+'</span></button>';});
+  document.getElementById('sems').innerHTML=h;
+  document.getElementById('entrada').style.display=S.vista==='h'?'':'none';
+  document.getElementById('res').style.display=S.vista==='h'?'':'none';
+  document.getElementById('registro').style.display=S.vista==='r'?'':'none';
+  if(S.vista==='r')drawReg();
+  h='';DIAS.forEach(function(d){h+='<button class="'+(d===S.dia?'on':'')+'" data-d="'+d+'">'+d+'<br><span style="font-size:10px;font-weight:400">'+dtxt(S.sem,d)+'</span></button>';});
+  document.getElementById('dias').innerHTML=h;
+  h='';S.people.forEach(function(p,i){h+='<button class="'+(day().off[p.name]?'':'on')+'" data-p="'+i+'">'+esc(p.name)+'</button>';});
+  h+='<button class="add" id="padd">+</button>';
+  document.getElementById('equipo').innerHTML=h;
+  h='';S.salas.forEach(function(x,i){var d=day().salas[x.name];
+    h+='<div class="sa"><div class="t"><input type="checkbox" class="sw" data-i="'+i+'" '+(d.on?'checked':'')+'><button class="star'+(x.prio?' on':'')+'" data-s="'+i+'" aria-label="Prioridad">'+(x.prio?'★':'☆')+'</button><button class="lock'+(x.lock?' on':'')+'" data-l="'+i+'" aria-label="No tocar">'+lockSvg(!!x.lock)+'</button><span class="nm">'+esc(x.name)+'</span></div>'+
+    '<div class="f"><div><label>Limpieza acaba</label><input type="time" step="300" data-i="'+i+'" data-k="rel" value="'+d.rel+'"></div><div><label>Arranca</label><input type="time" step="300" data-i="'+i+'" data-k="dl" value="'+d.dl+'"></div></div></div>';});
+  document.getElementById('salas').innerHTML=h;
+  h='';S.salas.forEach(function(x,i){h+='<div class="tm"><span class="nm">'+esc(x.name)+'</span><input type="number" min="5" step="5" data-t="'+i+'" value="'+x.dur+'"><span class="u">min</span></div>';});
+  document.getElementById('tiempos').innerHTML=h;
+}
+var EX={
+ '1':{m:[[330,360],[360,390]],dp:[330,390],dc:[270,375]},
+ '2':{m:[[330,360],[360,390]],dp:[330,390],dc:[270,315]},
+ '3':{m:[[330,360],[360,390]],dp:[270,330],dc:[270,375]},
+ '4':{m:[[330,360],[360,390]],dp:[270,330],dc:[270,315]},
+ '5':{m:[[300,330],[330,360]],dp:[330,390],dc:[270,375]},
+ '6':{m:[[300,330],[330,360]],dp:[330,390],dc:[270,315]},
+ '7':{m:[[300,330],[330,360]],dp:[270,330],dc:[270,375]},
+ '8':{m:[[300,330],[330,360]],dp:[270,330],dc:[270,315]},
+ '9':{m:[[270,300],[300,330]],dp:[330,390],dc:[270,375]},
+ '10':{m:[[270,300],[300,330]],dp:[330,390],dc:[270,315]},
+ '11':{m:[[270,300],[300,330]],dp:[270,330],dc:[270,375]},
+ '12':{m:[[270,300],[300,330]],dp:[270,330],dc:[270,315]}};
+function setT(name,a,b){var d=day().salas[name];if(!d)return;d.rel=hhmm(a);d.dl=hhmm(b);d.on=true;}
+function cargaEj(k){var e=EX[k];if(!e)return;
+  setT('Cuadras',e.m[0][0],e.m[0][1]);setT('Zona sucia',e.m[0][0],e.m[0][1]);setT('Zona limpia',e.m[1][0],e.m[1][1]);setT('Vísceras rojas',e.m[1][0],e.m[1][1]);setT('Vísceras blancas',e.m[1][0],e.m[1][1]);
+  setT('Despiece',e.dp[0],e.dp[1]);setT('Dacor',e.dc[0],e.dc[1]);}
+
+document.addEventListener('click',function(ev){
+  var t=ev.target;
+  if(t.closest&&t.closest('button.lock'))t=t.closest('button.lock');
+  if(t.dataset&&t.dataset.v){S.vista=t.dataset.v;save();draw();return;}
+  if(t.dataset&&t.dataset.w){S.sem=t.dataset.w;save();draw();document.getElementById('res').innerHTML='';return;}
+  if(t.dataset&&t.dataset.d){S.dia=t.dataset.d;save();draw();document.getElementById('res').innerHTML='';return;}
+  if(t.dataset&&t.dataset.s!==undefined){var sx=S.salas[+t.dataset.s];sx.prio=!sx.prio;save();draw();return;}
+  if(t.dataset&&t.dataset.l!==undefined){var lx=S.salas[+t.dataset.l];lx.lock=!lx.lock;save();draw();return;}
+  if(t.dataset&&t.dataset.p!==undefined){var n=S.people[+t.dataset.p].name;day().off[n]=!day().off[n];save();draw();return;}
+  if(t.id==='padd'){var a=document.getElementById('addp');a.style.display=a.style.display==='none'?'block':'none';return;}
+  if(t.id==='pok'){var v=document.getElementById('pn').value.trim();if(v&&!S.people.some(function(p){return p.name===v;})){S.people.push({name:v});document.getElementById('pn').value='';save();draw();}return;}
+  if(t.id==='sok'){var nm=document.getElementById('sn').value.trim(),mm=Math.max(5,Math.round((+document.getElementById('sm').value||15)/5)*5);
+    if(nm&&!S.salas.some(function(x){return x.name===nm;})){S.salas.push({name:nm,dur:mm,desp:false,prio:false});document.getElementById('sn').value='';save();draw();}return;}
+  if(t.id==='reset'){S.salas.forEach(function(x){var d=DEFAULTS.filter(function(y){return y.name===x.name;})[0];if(d)x.dur=d.dur;});save();draw();return;}
+  if(t.id==='copiar'){var i=DIAS.indexOf(S.dia);if(i<1){msg('El lunes no tiene día anterior.');return;}
+    var prev=wk().days[DIAS[i-1]];wk().days[S.dia]=JSON.parse(JSON.stringify(prev));save();draw();msg('');return;}
+  if(t.id==='calc'){calc();return;}
+  if(t.id==='imprimir'){document.body.classList.remove('pw');window.print();return;}
+  if(t.id==='pdfsem'){pdfSemana();return;}
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target;
+  if(t.id==='ejemplo'){if(t.value){cargaEj(t.value);save();draw();}t.value='';return;}
+  if(t.classList.contains('sw')){day().salas[S.salas[+t.dataset.i].name].on=t.checked;save();return;}
+  if(t.dataset&&t.dataset.k){day().salas[S.salas[+t.dataset.i].name][t.dataset.k]=t.value;save();return;}
+  if(t.dataset&&t.dataset.rd){var rg=wk().reg[t.dataset.rd];if(rg){rg.real=rg.real||{};rg.real[t.dataset.ri]=t.value;save();}return;}
+  if(t.dataset&&t.dataset.t!==undefined){S.salas[+t.dataset.t].dur=Math.max(5,Math.round((+t.value||5)/5)*5);save();draw();return;}
+});
+function lockSvg(on){
+  var c=on?'#1f1f1e':'#9a9a95';
+  return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+    '<rect x="5" y="11" width="14" height="10" rx="2" fill="'+(on?'#1f1f1e':'none')+'"/>'+
+    (on?'<path d="M8 11V8a4 4 0 0 1 8 0v3"/>':'<path d="M8 11V8a4 4 0 0 1 7.5-1.9"/>')+'</svg>';
+}
+function cuello(salas,people){
+  var act=salas.filter(function(x){return x.enabled;});
+  var mins=act.map(function(x){return cutDur(x,{n:60,p:30},false);});
+  var pts=[];act.forEach(function(x){if(pts.indexOf(x.rel)<0)pts.push(x.rel);if(pts.indexOf(x.dl)<0)pts.push(x.dl);});
+  pts.sort(function(a,b){return a-b;});
+  var best=null;
+  for(var a=0;a<pts.length;a++)for(var b=a+1;b<pts.length;b++){
+    var dem=0;act.forEach(function(x,ix){if(x.rel>=pts[a]&&x.dl<=pts[b])dem+=mins[ix];});
+    var cap=people.length*(pts[b]-pts[a]);
+    if(dem>cap&&(!best||dem-cap>best.dem-best.cap))best={a:pts[a],b:pts[b],dem:dem,cap:cap};
+  }
+  if(!best)return '';
+  return ' Entre las '+fmt(best.a)+' y las '+fmt(best.b)+' hacen falta '+best.dem+' min de revisión como mínimo y '+people.length+' revisores solo suman '+best.cap+' min.';
+}
+function msg(t){var m=document.getElementById('msg');m.innerHTML=t?'<div class="err">'+t+'</div>':'';}
+
+function calc(){
+  msg('');document.getElementById('res').innerHTML='';
+  var d=day(),errs=[],salas=[];
+  S.salas.forEach(function(x){var q=d.salas[x.name];
+    var o={name:x.name,enabled:!!q.on,dur:x.dur,desp:!!x.desp,prio:!!x.prio,lock:!!x.lock,rel:tmin(q.rel),dl:tmin(q.dl)};
+    if(o.enabled){ if(o.rel===null||o.dl===null) errs.push('Faltan las horas de '+x.name+'.'); else if(o.dl<=o.rel) errs.push('En '+x.name+' el arranque tiene que ser después de acabar la limpieza.'); }
+    salas.push(o);});
+  var people=S.people.filter(function(p){return !d.off[p.name];}).map(function(p){return {name:p.name,resp:isResp(p)};});
+  if(!people.length) errs.push('No hay nadie en el equipo.');
+  if(!salas.some(function(s){return s.enabled;})) errs.push('Activa al menos una sala.');
+  if(errs.length){msg(errs.join('<br>'));return;}
+  document.getElementById('res').innerHTML='<div class="ap"><div class="bd">Calculando…</div></div>';
+  setTimeout(function(){
+    var r=planDay(salas,people);
+    var extraTxt='';
+    if(!r.ok){
+      var rx=planDay(salas,people,true);
+      if(rx.ok){rx.need=needAtBase(salas,people,6);render(rx,salas,people);return;}
+      var np=people.length,found=0;
+      for(var k=np+1;k<=5&&!found;k++){var pp=people.concat([{name:'Persona '+k,resp:false}]);var r2=planDay(salas,pp);if(r2.ok)found=k;}
+      var why=r.info&&r.info.reason?' La sala '+esc(r.info.reason.sala)+' tiene una ventana de '+r.info.reason.ventana+' min y necesita '+r.info.reason.necesita+'.':'';
+      var s='<div class="ap"><div class="hd"><p class="a">'+DIAN[S.dia]+' '+dtxt(S.sem,S.dia)+'</p><p class="b">'+people.map(function(p){return esc(p.name);}).join(', ')+'</p></div><div class="bd"><div class="ban bad">No llega a todo ni recortando los tiempos al mínimo.'+cuello(salas,people)+(salas.some(function(x){return x.enabled&&x.lock;})?' Las salas con candado no se recortan.':'')+why+(found?' Con '+found+' personas sí llegaría.':' Ni con 5 personas llega con estos horarios.')+'</div></div></div>';
+      document.getElementById('res').innerHTML=s;wk().reg[S.dia]={html:s,grid:[],nofit:true,real:{}};save();return;}
+    if(r.level.n>0||r.level.p>0){r.need=needAtBase(salas,people,6);}
+    render(r,salas,people);
+  },30);
+}
+function render(r,salas,people){
+  var R=r.result,P=R.plan,dur={};
+  salas.forEach(function(s,i){dur[s.name]={d:r.durs[i],b:r.base[i],s:s};});
+  var lines=[],mn=1e9,mx=0;
+  people.forEach(function(p,i){
+    var L=[];P.atomic[i].forEach(function(x){L.push({n:x.name,s:x.s,e:x.e});});
+    P.desp.forEach(function(b){if(b.p===i)L.push({n:P.despName,s:b.s,e:b.e});});
+    L.sort(function(a,b){return a.s-b.s;});var M=[];L.forEach(function(x){var q=M[M.length-1];if(q&&q.n===x.n&&q.e===x.s)q.e=x.e;else M.push({n:x.n,s:x.s,e:x.e});});L=M;lines.push(L);
+    L.forEach(function(x){if(x.s<mn)mn=x.s;if(x.e>mx)mx=x.e;});
+  });
+  mn=Math.floor(mn/30)*30;mx=Math.ceil(mx/30)*30;var span=mx-mn;
+  var ban,lv=r.level;
+  var pf0=function(x){return String(x).replace('.',',');};
+  var broken=[];salas.forEach(function(x,ix){if(x.enabled&&!x.lock&&x.name!=='Cuadras'&&r.durs[ix]<10)broken.push({name:x.name,d:r.durs[ix]});});
+  if(r.sin){
+    var mins=0;r.sin.forEach(function(x){mins+=x.dur;});
+    ban='<div class="ban bad">Con '+people.length+' revisores no llega a revisar todas las salas respetando los mínimos. Queda sin revisar: '+r.sin.map(function(x){return esc(x.name)+' ('+x.dur+' min)';}).join(', ')+'.'+(r.level.n>0?' En el resto, tiempos bajados un '+pf0(r.level.n)+' % en las salas sin estrella.':'')+(r.need?' Para revisarlas todas con los tiempos base harían falta '+r.need+' revisores.':'')+'</div>';
+  }
+  else if(broken.length){
+    ban='<div class="ban bad"><b style="color:#b3261e">Se rompe la regla de los 10 minutos.</b> Con '+people.length+' revisores no llega a todo respetando los mínimos, así que estas salas se quedan por debajo de 10 minutos: '+broken.map(function(x){return '<b style="color:#b3261e">'+esc(x.name)+' ('+x.d+' min)</b>';}).join(', ')+'. Se han bajado los tiempos un '+pf0(r.level.n)+' % en las salas sin estrella.'+(r.need?' Para revisar con los tiempos base harían falta '+r.need+' revisores.':'')+'</div>';
+  }
+  else   if(lv.n===0&&lv.p===0){ban='<div class="ban ok">Cabe con los tiempos base.'+(r.spare>0?' Sobran '+r.spare+' min de revisión y se reparten entre las salas.':'')+'</div>';}
+  else{var pf=function(x){return String(x).replace('.',',');};
+    var t='No llega a todo con los tiempos base. Solución: bajar los tiempos un '+pf(lv.n)+' % en cada sala sin estrella'+(lv.p>0?' y un '+pf(lv.p)+' % en las salas con estrella':'')+', sin que ninguna baje de 10 minutos (Cuadras, de 5). Después se devuelve tiempo donde sobra.';
+    if(r.need){t+=' Este día debería resolverse con '+r.need+' revisores, que es lo necesario para revisar todas las salas con sus tiempos base; como hay '+people.length+', se han reducido tiempos.';}
+    else{t+=' Con '+people.length+' revisores no se llega a los tiempos base y no se ha encontrado cuántos harían falta (más de 6).';}
+    ban='<div class="ban warn">'+t+'</div>';}
+  var h='<div class="ap" id="resultado"><div class="hd"><p class="a">'+DIAN[S.dia]+' '+dtxt(S.sem,S.dia)+'</p><p class="b">'+people.map(function(p){return esc(p.name);}).join(', ')+'</p></div><div class="bd">'+ban;
+  people.forEach(function(p,i){
+    h+='<div class="rv"><div class="rh"><div class="av">'+esc(p.name.charAt(0).toUpperCase())+'</div><span class="n">'+esc(p.name)+'</span></div><div class="bar">';
+    lines[i].forEach(function(x){var cls=x.n===P.despName?'s-d':(x.n==='Cuadras'?'s-c':'s-o');
+      var pc=(x.e-x.s)/span*100;h+='<div class="seg '+cls+(pc<18?' nr':'')+'" title="'+esc(x.n)+' '+fmt(x.s)+'-'+fmt(x.e)+'" style="left:'+((x.s-mn)/span*100)+'%;width:'+((x.e-x.s)/span*100)+'%">'+(pc<18?two(x.n):esc(ab(x.n)))+'</div>';});
+    h+='</div><div class="ax"><span>'+fmt(mn)+'</span><span>'+fmt(mn+span/2)+'</span><span>'+fmt(mx)+'</span></div></div>';});
+  h+='<p class="small">Los huecos sin color son tiempo libre.</p>';
+  h+='<p class="sec">Por persona</p><table><tr><th>Nombre</th><th>Hora</th><th>Sala</th></tr>';
+  people.forEach(function(p,i){lines[i].forEach(function(x){h+='<tr><td>'+esc(p.name)+'</td><td>'+fmt(x.s)+'-'+fmt(x.e)+'</td><td>'+esc(x.n)+'</td></tr>';});});
+  h+='</table><p class="sec">Tiempo por sala</p><table><tr><th>Sala</th><th>Revisó</th><th class="r">Min</th></tr>';
+  var who={};
+  people.forEach(function(p,i){lines[i].forEach(function(x){who[x.n]=who[x.n]||[];if(who[x.n].indexOf(p.name)<0)who[x.n].push(p.name);});});
+  salas.forEach(function(s){if(!s.enabled)return;var q=dur[s.name];
+    h+='<tr><td>'+esc(s.name)+'</td><td>'+esc((who[s.name]||[]).join(' y '))+'</td><td class="r"'+((!s.lock&&s.name!=='Cuadras'&&q.d<10)?' style="color:#b3261e;font-weight:700"':'')+'>'+q.d+(q.d!==q.b?' <span class="small">(base '+q.b+')</span>':'')+'</td></tr>';});
+  h+='</table>';
+  var grid=[];salas.forEach(function(s){if(!s.enabled)return;var q=dur[s.name];grid.push({n:s.name,q:(who[s.name]||[]).join(' y '),m:q.d,b:q.b});});
+  wk().reg[S.dia]={html:h.replace(' id="resultado"','')+'</div></div>',grid:grid,real:{}};save();
+  h+='<button class="btn noprint" id="imprimir">Imprimir / guardar PDF</button></div></div>';
+  document.getElementById('res').innerHTML=h;
+  document.getElementById('resultado').scrollIntoView({behavior:'smooth'});
+}
+function regTable(sem,dk,edit){
+  var rg=S.weeks[sem].reg[dk],h='<p class="sec" style="font-weight:600;color:#1f1f1e">'+DIAN[dk]+' '+dtxt(sem,dk)+'</p>';
+  if(!rg)return h+'<p class="small">Sin calcular.</p>';
+  if(rg.nofit)return h+'<p class="small">No llegaba con estos horarios.</p>';
+  h+='<table class="rt"><tr><th>Sala</th><th>Revisó</th><th class="r">Min</th></tr>';
+  rg.grid.forEach(function(g,i){var v=(rg.real&&rg.real[i]!==undefined)?rg.real[i]:g.q;
+    h+='<tr><td>'+esc(g.n)+'</td><td>'+(edit?'<input type="text" data-rd="'+dk+'" data-ri="'+i+'" value="'+esc(v)+'">':esc(v))+'</td><td class="r">'+g.m+'</td></tr>';});
+  return h+'</table>';
+}
+function drawReg(){
+  var h='<div class="hd"><p class="a">Registro semanal</p><p class="b">'+(S.sem==='cur'?'Esta semana':'Próxima semana')+' · '+weekTxt(S.sem)+'</p></div><div class="bd">';
+  h+='<p class="note">Aquí queda apuntado quién revisa cada sala cada día, según lo último que calculaste. Si al final revisó otra persona, cámbialo en la casilla "Revisó".</p>';
+  DIAS.forEach(function(d){h+=regTable(S.sem,d,true);});
+  h+='<button class="btn" id="pdfsem">PDF de toda la semana</button></div>';
+  document.getElementById('registro').innerHTML=h;
+}
+function pdfSemana(){
+  var sem=S.sem,w=S.weeks[sem];
+  var h='<h2 style="margin:0 0 4px">Revisión de salas · '+weekTxt(sem)+'</h2><p class="small">Simulación con los horarios y tiempos introducidos. No cuenta los desplazamientos entre salas ni el tiempo de corregir incidencias.</p>';
+  DIAS.forEach(function(d){h+=regTable(sem,d,false);});
+  DIAS.forEach(function(d){var rg=w.reg[d];if(rg&&!rg.nofit)h+='<div class="pg">'+rg.html+'</div>';});
+  document.getElementById('pw').innerHTML=h;
+  document.body.classList.add('pw');
+  window.print();
+}
+load();draw();
+</script>
+</body>
+</html>
