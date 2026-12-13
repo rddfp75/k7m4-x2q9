@@ -445,7 +445,7 @@ var EX={
  '12':{m:[[270,300],[300,330]],dp:[270,330],dc:[270,315]}};
 function setT(name,a,b){var d=day().salas[name];if(!d)return;d.rel=hhmm(a);d.dl=hhmm(b);d.on=true;}
 function cargaEj(k){var e=EX[k];if(!e)return;
-  setT('Cuadras',e.m[0][0],e.m[0][1]);setT('Zona sucia',e.m[0][0],e.m[0][1]);setT('Zona limpia',e.m[1][0],e.m[1][1]);setT('Vísceras rojas',e.m[1][0],e.m[1][1]);setT('Vísceras blancas',e.m[1][0],e.m[1][1]);
+  setT('Cuadras',270,e.m[0][1]);setT('Zona sucia',270,e.m[0][1]);setT('Zona limpia',300,e.m[1][1]);setT('Vísceras rojas',300,e.m[1][1]);setT('Vísceras blancas',300,e.m[1][1]);
   setT('Despiece',e.dp[0],e.dp[1]);setT('Dacor',e.dc[0],e.dc[1]);}
 
 document.addEventListener('click',function(ev){
